@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سياج - نظام إدارة العطور</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #f8f4e9; }
+        
+        /* شريط التنقل - بني هادي */
+        .navbar { 
+            background: #5d3a2b; 
+            color: #f5e6d3; 
+            padding: 15px 30px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(93, 58, 43, 0.2);
+            border-bottom: 3px solid #c4a27a;
+        }
+        
+        .logo { 
+            display: flex; 
+            align-items: center; 
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: #c4a27a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #5d3a2b;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        
+        .logo-text {
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        
+        .logo-text span { 
+            color: #e8c9a0; 
+            font-weight: normal;
+        }
+        
+        .user-info { 
+            display: flex; 
+            align-items: center; 
+            gap: 20px; 
+        }
+        
+        .user-info span { 
+            background: #c4a27a; 
+            color: #5d3a2b; 
+            padding: 8px 20px; 
+            border-radius: 30px; 
+            font-weight: bold;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            background: #e8c9a0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #5d3a2b;
+        }
+        
+        /* المحتوى الرئيسي */
+        .container { display: flex; min-height: calc(100vh - 85px); }
+        
+        /* القائمة الجانبية - بني فاتح */
+        .sidebar { 
+            width: 250px; 
+            background: #ffffff; 
+            box-shadow: 2px 0 10px rgba(93, 58, 43, 0.1); 
+            padding: 20px 0;
+            border-left: 1px solid #e8d5c0;
+        }
+        
+        .sidebar-item { 
+            padding: 15px 25px; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            border-right: 4px solid transparent;
+            color: #5d3a2b;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .sidebar-item:hover { 
+            background: #faf1e6; 
+            border-right-color: #c4a27a; 
+        }
+        
+        .sidebar-item.active { 
+            background: #f5e6d8; 
+            border-right-color: #5d3a2b; 
+            font-weight: bold; 
+            color: #5d3a2b;
+        }
+        
+        /* منطقة المحتوى */
+        .content { 
+            flex: 1; 
+            padding: 30px; 
+            overflow-y: auto;
+            background: #faf7f2;
+        }
+        
+        /* كروت الإحصائيات */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 15px; 
+            box-shadow: 0 4px 12px rgba(93, 58, 43, 0.08);
+            border: 1px solid #e8d5c0;
+        }
+        .stat-title { color: #8b6f50; font-size: 14px; }
+        .stat-value { font-size: 28px; font-weight: bold; color: #5d3a2b; }
+        .stat-change { color: #7d9b76; font-size: 12px; }
+        
+        /* الفروع */
+        .branches-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin-bottom: 30px; }
+        .branch-card { 
+            background: white; 
+            padding: 15px; 
+            border-radius: 12px; 
+            text-align: center; 
+            box-shadow: 0 4px 12px rgba(93, 58, 43, 0.08); 
+            cursor: pointer; 
+            transition: transform 0.3s;
+            border: 1px solid #e8d5c0;
+        }
+        .branch-card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 8px 20px rgba(93, 58, 43, 0.15);
+            border-color: #c4a27a;
+        }
+        .branch-name { font-weight: bold; margin-bottom: 10px; color: #5d3a2b; }
+        .branch-sales { color: #7d9b76; font-size: 18px; font-weight: bold; }
+        .branch-label { color: #8b6f50; font-size: 12px; }
+        
+        /* الجداول */
+        .card { 
+            background: white; 
+            border-radius: 15px; 
+            padding: 20px; 
+            margin-bottom: 30px; 
+            box-shadow: 0 4px 12px rgba(93, 58, 43, 0.08);
+            border: 1px solid #e8d5c0;
+        }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .card-title { font-size: 18px; font-weight: bold; color: #5d3a2b; }
+        .btn { 
+            background: #5d3a2b; 
+            color: #f5e6d3; 
+            padding: 8px 20px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+        .btn:hover {
+            background: #7a4f3a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(93, 58, 43, 0.3);
+        }
+        .btn-sm { padding: 5px 15px; font-size: 12px; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: right; padding: 12px; border-bottom: 2px solid #e8d5c0; color: #8b6f50; }
+        td { padding: 12px; border-bottom: 1px solid #f0e4d6; }
+        
+        .badge-success { background: #e2f0da; color: #5d7a4a; padding: 3px 12px; border-radius: 20px; font-size: 12px; }
+        .badge-warning { background: #fff0d9; color: #b47d4e; padding: 3px 12px; border-radius: 20px; font-size: 12px; }
+        .badge-danger { background: #ffe4e0; color: #b35f4b; padding: 3px 12px; border-radius: 20px; font-size: 12px; }
+        
+        /* نقاط البيع */
+        .pos-container { display: flex; gap: 20px; }
+        .products-side { flex: 2; }
+        .cart-side { 
+            flex: 1; 
+            background: #fcf8f3; 
+            padding: 20px; 
+            border-radius: 15px;
+            border: 1px solid #e8d5c0;
+        }
+        .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+        .product-item { 
+            background: white; 
+            padding: 15px; 
+            border-radius: 10px; 
+            text-align: center; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            border: 1px solid #e8d5c0;
+        }
+        .product-item:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 5px 15px rgba(93, 58, 43, 0.15); 
+            border-color: #c4a27a;
+        }
+        .product-item small { display: block; color: #8b6f50; margin-top: 5px; }
+        
+        /* شاشة البيع بالجرام */
+        .weight-input { display: flex; gap: 10px; margin-top: 10px; }
+        .weight-input input { flex: 1; padding: 10px; border: 1px solid #e8d5c0; border-radius: 8px; }
+        .cart-item { 
+            display: flex; 
+            justify-content: space-between; 
+            padding: 12px 0; 
+            border-bottom: 1px solid #e8d5c0;
+        }
+        .cart-item small { color: #7d9b76; font-size: 11px; }
+        .total-section { margin-top: 20px; padding-top: 20px; border-top: 2px solid #e8d5c0; }
+        
+        /* شريط البحث */
+        .search-box { 
+            width: 100%; 
+            padding: 12px; 
+            border: 2px solid #e8d5c0; 
+            border-radius: 10px; 
+            margin-bottom: 20px;
+            background: white;
+        }
+        .search-box:focus {
+            outline: none;
+            border-color: #c4a27a;
+        }
+        
+        /* تبويبات */
+        .tabs-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e8d5c0;
+            padding-bottom: 10px;
+        }
+        
+        /* أيقونات */
+        .icon-bottle { color: #5d3a2b; font-size: 24px; }
+        .icon-oil { color: #7d9b76; font-size: 24px; }
+        
+        /* الفلاتر */
+        .filter-bar {
+            background: #fcf8f3;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #e8d5c0;
+        }
+    </style>
+</head>
+<body>
+
+<!-- شريط التنقل - بني هادي مع شعار سياج -->
+<div class="navbar">
+    <div class="logo">
+        <div class="logo-icon">🪵</div>
+        <div class="logo-text">سِيَاج <span>للعطور</span></div>
+    </div>
+    <div class="user-info">
+        <span>مدير عام</span>
+        <div class="user-avatar">👤</div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- القائمة الجانبية -->
+    <div class="sidebar">
+        <div class="sidebar-item active" onclick="showPage('dashboard')">
+            <span>📊</span> الرئيسية
+        </div>
+        <div class="sidebar-item" onclick="showPage('products')">
+            <span>🧴</span> المنتجات
+        </div>
+        <div class="sidebar-item" onclick="showPage('branches')">
+            <span>🏬</span> الفروع
+        </div>
+        <div class="sidebar-item" onclick="showPage('employees')">
+            <span>👥</span> الموظفين
+        </div>
+        <div class="sidebar-item" onclick="showPage('reports')">
+            <span>📈</span> التقارير
+        </div>
+        <div class="sidebar-item" onclick="showPage('inventory')">
+            <span>📦</span> المخزون
+        </div>
+        <div class="sidebar-item" onclick="showPage('pos')">
+            <span>💰</span> نقطة البيع
+        </div>
+        <div class="sidebar-item" onclick="showPage('attendance')">
+            <span>⏰</span> الحضور
+        </div>
+    </div>
+
+    <!-- منطقة المحتوى -->
+    <div class="content" id="content-area"></div>
+</div>
+
+<script>
+    // بيانات تجريبية للمبيعات
+    const branchSalesData = {
+        maadi: {
+            name: 'فرع المعادي',
+            dailyTotal: '15,200 ج.م',
+            invoices: [
+                { time: '10:30 ص', employee: 'محمد علي', items: 'جيمي شو (80 مل)', amount: '800 ج.م', payment: 'كاش' },
+                { time: '11:15 ص', employee: 'محمد علي', items: 'ديور سوفاج (100 مل)', amount: '1,200 ج.م', payment: 'فيزا' },
+                { time: '12:00 م', employee: 'أحمد محمود', items: 'جيمي شو (40 جرام) + شانيل 5 (50 مل)', amount: '1,550 ج.م', payment: 'كاش' },
+                { time: '01:30 م', employee: 'محمد علي', items: 'كريدي أڤينتوس (30 جرام)', amount: '750 ج.م', payment: 'كاش' },
+                { time: '02:45 م', employee: 'أحمد محمود', items: 'ديور سوفاج (100 مل) × 2', amount: '2,400 ج.م', payment: 'فيزا' },
+                { time: '04:15 م', employee: 'محمد علي', items: 'جيمي شو (80 مل) + شانيل 5 (30 جرام)', amount: '1,370 ج.م', payment: 'كاش' },
+                { time: '05:30 م', employee: 'أحمد محمود', items: 'كريدي أڤينتوس (100 مل)', amount: '2,500 ج.م', payment: 'فيزا' },
+                { time: '06:45 م', employee: 'محمد علي', items: 'جيمي شو (50 جرام)', amount: '500 ج.م', payment: 'كاش' },
+                { time: '07:20 م', employee: 'أحمد محمود', items: 'ديور سوفاج (70 جرام)', amount: '840 ج.م', payment: 'كاش' },
+                { time: '08:00 م', employee: 'محمد علي', items: 'شانيل 5 (50 مل)', amount: '950 ج.م', payment: 'فيزا' }
+            ],
+            topProducts: [
+                { name: 'جيمي شو', quantity: '250 جرام', revenue: '2,500 ج.م' },
+                { name: 'ديور سوفاج', quantity: '270 جرام', revenue: '3,240 ج.م' },
+                { name: 'شانيل 5', quantity: '130 جرام', revenue: '2,470 ج.م' }
+            ],
+            employees: [
+                { name: 'محمد علي', sales: '5,820 ج.م', invoices: 5 },
+                { name: 'أحمد محمود', sales: '7,190 ج.م', invoices: 4 }
+            ]
+        },
+        tagamo3: {
+            name: 'فرع التجمع',
+            dailyTotal: '18,500 ج.م',
+            invoices: [
+                { time: '10:00 ص', employee: 'سارة أحمد', items: 'جيمي شو (80 مل) × 2', amount: '1,600 ج.م', payment: 'فيزا' },
+                { time: '11:30 ص', employee: 'سارة أحمد', items: 'كريدي أڤينتوس (100 مل)', amount: '2,500 ج.م', payment: 'كاش' },
+                { time: '12:45 م', employee: 'نورا سعيد', items: 'ديور سوفاج (100 مل) + شانيل 5 (50 مل)', amount: '2,150 ج.م', payment: 'فيزا' },
+                { time: '02:00 م', employee: 'سارة أحمد', items: 'جيمي شو (80 مل) + ديور سوفاج (50 جرام)', amount: '1,400 ج.م', payment: 'كاش' },
+                { time: '03:30 م', employee: 'نورا سعيد', items: 'كريدي أڤينتوس (100 مل) × 2', amount: '5,000 ج.م', payment: 'فيزا' },
+                { time: '04:45 م', employee: 'سارة أحمد', items: 'شانيل 5 (50 مل) × 3', amount: '2,850 ج.م', payment: 'فيزا' },
+                { time: '06:15 م', employee: 'نورا سعيد', items: 'جيمي شو (80 مل) + شانيل 5 (50 مل)', amount: '1,750 ج.م', payment: 'كاش' },
+                { time: '07:30 م', employee: 'سارة أحمد', items: 'ديور سوفاج (100 مل)', amount: '1,200 ج.م', payment: 'كاش' }
+            ],
+            topProducts: [
+                { name: 'كريدي أڤينتوس', quantity: '300 جرام', revenue: '7,500 ج.م' },
+                { name: 'جيمي شو', quantity: '320 جرام', revenue: '3,200 ج.م' },
+                { name: 'شانيل 5', quantity: '200 جرام', revenue: '3,800 ج.م' }
+            ],
+            employees: [
+                { name: 'سارة أحمد', sales: '7,050 ج.م', invoices: 4 },
+                { name: 'نورا سعيد', sales: '8,900 ج.م', invoices: 3 }
+            ]
+        },
+        mohandeseen: {
+            name: 'فرع المهندسين',
+            dailyTotal: '12,800 ج.م',
+            invoices: [
+                { time: '11:00 ص', employee: 'أحمد حسن', items: 'ديور سوفاج (100 مل)', amount: '1,200 ج.م', payment: 'كاش' },
+                { time: '01:15 م', employee: 'أحمد حسن', items: 'جيمي شو (80 مل)', amount: '800 ج.م', payment: 'فيزا' },
+                { time: '02:30 م', employee: 'محمود سامي', items: 'كريدي أڤينتوس (50 جرام)', amount: '1,250 ج.م', payment: 'كاش' },
+                { time: '04:00 م', employee: 'أحمد حسن', items: 'شانيل 5 (50 مل) + جيمي شو (40 جرام)', amount: '1,350 ج.م', payment: 'فيزا' },
+                { time: '05:45 م', employee: 'محمود سامي', items: 'ديور سوفاج (100 مل) × 2', amount: '2,400 ج.م', payment: 'كاش' },
+                { time: '07:15 م', employee: 'أحمد حسن', items: 'جيمي شو (80 مل) + شانيل 5 (50 مل)', amount: '1,750 ج.م', payment: 'فيزا' }
+            ],
+            topProducts: [
+                { name: 'ديور سوفاج', quantity: '300 جرام', revenue: '3,600 ج.م' },
+                { name: 'جيمي شو', quantity: '200 جرام', revenue: '2,000 ج.م' },
+                { name: 'كريدي أڤينتوس', quantity: '50 جرام', revenue: '1,250 ج.م' }
+            ],
+            employees: [
+                { name: 'أحمد حسن', sales: '5,100 ج.م', invoices: 4 },
+                { name: 'محمود سامي', sales: '3,650 ج.م', invoices: 2 }
+            ]
+        },
+        zayed: {
+            name: 'فرع الشيخ زايد',
+            dailyTotal: '14,600 ج.م',
+            invoices: [
+                { time: '12:30 م', employee: 'فاطمة الزهراء', items: 'كريدي أڤينتوس (100 مل) × 2', amount: '5,000 ج.م', payment: 'فيزا' },
+                { time: '02:00 م', employee: 'فاطمة الزهراء', items: 'ديور سوفاج (100 مل) + جيمي شو (80 مل)', amount: '2,000 ج.م', payment: 'كاش' },
+                { time: '03:45 م', employee: 'فاطمة الزهراء', items: 'شانيل 5 (50 مل) × 3', amount: '2,850 ج.م', payment: 'فيزا' },
+                { time: '05:15 م', employee: 'فاطمة الزهراء', items: 'جيمي شو (80 مل) × 2 + ديور سوفاج (50 جرام)', amount: '2,200 ج.م', payment: 'كاش' },
+                { time: '07:00 م', employee: 'فاطمة الزهراء', items: 'كريدي أڤينتوس (100 مل)', amount: '2,500 ج.م', payment: 'فيزا' }
+            ],
+            topProducts: [
+                { name: 'كريدي أڤينتوس', quantity: '300 جرام', revenue: '7,500 ج.م' },
+                { name: 'ديور سوفاج', quantity: '150 جرام', revenue: '1,800 ج.م' },
+                { name: 'شانيل 5', quantity: '150 جرام', revenue: '2,850 ج.م' }
+            ],
+            employees: [
+                { name: 'فاطمة الزهراء', sales: '14,550 ج.م', invoices: 5 }
+            ]
+        },
+        rehab: {
+            name: 'فرع الرحاب',
+            dailyTotal: '10,900 ج.م',
+            invoices: [
+                { time: '02:00 م', employee: 'محمود سامي', items: 'شانيل 5 (50 مل) + جيمي شو (40 جرام)', amount: '1,350 ج.م', payment: 'كاش' },
+                { time: '03:30 م', employee: 'محمود سامي', items: 'ديور سوفاج (100 مل) × 2', amount: '2,400 ج.م', payment: 'فيزا' },
+                { time: '05:00 م', employee: 'محمود سامي', items: 'جيمي شو (80 مل) + شانيل 5 (50 مل)', amount: '1,750 ج.م', payment: 'كاش' },
+                { time: '06:30 م', employee: 'محمود سامي', items: 'كريدي أڤينتوس (100 مل)', amount: '2,500 ج.م', payment: 'فيزا' },
+                { time: '08:00 م', employee: 'محمود سامي', items: 'ديور سوفاج (50 جرام)', amount: '600 ج.م', payment: 'كاش' }
+            ],
+            topProducts: [
+                { name: 'ديور سوفاج', quantity: '250 جرام', revenue: '3,000 ج.م' },
+                { name: 'كريدي أڤينتوس', quantity: '100 جرام', revenue: '2,500 ج.م' },
+                { name: 'جيمي شو', quantity: '120 جرام', revenue: '1,200 ج.م' }
+            ],
+            employees: [
+                { name: 'محمود سامي', sales: '8,600 ج.م', invoices: 5 }
+            ]
+        }
+    };
+
+    // متغيرات عامة للفاتورة والمخزون
+    let cartItems = [];
+    let oilInventory = {
+        'زيت ديور سوفاج': { price: 12, stock: 850 },
+        'زيت جيمي شو': { price: 8, stock: 650 },
+        'زيت شانيل 5': { price: 9.5, stock: 420 },
+        'زيت كريدي أڤينتوس': { price: 25, stock: 300 }
+    };
+
+    // دالة تغيير الصفحات
+    function showPage(page) {
+        // تغيير الـ active في القائمة
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        event.target.closest('.sidebar-item').classList.add('active');
+        
+        // عرض المحتوى المناسب
+        const content = document.getElementById('content-area');
+        
+        if(page === 'dashboard') {
+            content.innerHTML = getDashboardPage();
+        } else if(page === 'products') {
+            content.innerHTML = getProductsPage();
+        } else if(page === 'branches') {
+            content.innerHTML = getBranchesPage();
+            
+            // إضافة وظائف النقر على الفروع
+            setTimeout(() => {
+                const branchKeys = ['maadi', 'tagamo3', 'mohandeseen', 'zayed', 'rehab'];
+                branchKeys.forEach((key) => {
+                    const card = document.querySelector(`[data-branch="${key}"]`);
+                    if(card) {
+                        card.onclick = () => showBranchDetails(key);
+                    }
+                });
+            }, 100);
+        } else if(page === 'employees') {
+            content.innerHTML = getEmployeesPage();
+        } else if(page === 'reports') {
+            content.innerHTML = getReportsPage();
+        } else if(page === 'inventory') {
+            content.innerHTML = getInventoryPage();
+        } else if(page === 'pos') {
+            content.innerHTML = getPOSPage();
+        } else if(page === 'attendance') {
+            content.innerHTML = getAttendancePage();
+        }
+    }
+
+    // الصفحة الرئيسية (Dashboard)
+    function getDashboardPage() {
+        return `
+            <h2 style="margin-bottom: 20px; color: #5d3a2b;">الرئيسية</h2>
+            
+            <!-- كروت الإحصائيات -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-title">مبيعات اليوم</div>
+                    <div class="stat-value">72,000 ج.م</div>
+                    <div class="stat-change">▲ 15% عن أمس</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">مبيعات الشهر</div>
+                    <div class="stat-value">1,890,000 ج.م</div>
+                    <div class="stat-change">التارجت 82%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">الفروع النشطة</div>
+                    <div class="stat-value">5/5</div>
+                    <div class="stat-change">كل الفروع شغالة</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">الموظفين الحاضرين</div>
+                    <div class="stat-value">22</div>
+                    <div class="stat-change">من أصل 28 موظف</div>
+                </div>
+            </div>
+            
+            <!-- الفروع -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">مبيعات الفروع - اليوم</div>
+                    <button class="btn btn-sm" onclick="alert('تقرير مفصل للفروع')">تقرير كامل</button>
+                </div>
+                <div class="branches-grid">
+                    <div class="branch-card" data-branch="maadi">
+                        <div class="branch-name">فرع المعادي</div>
+                        <div class="branch-sales">15,200 ج.م</div>
+                        <div class="branch-label">10 فواتير</div>
+                    </div>
+                    <div class="branch-card" data-branch="tagamo3">
+                        <div class="branch-name">فرع التجمع</div>
+                        <div class="branch-sales">18,500 ج.م</div>
+                        <div class="branch-label">8 فواتير</div>
+                    </div>
+                    <div class="branch-card" data-branch="mohandeseen">
+                        <div class="branch-name">فرع المهندسين</div>
+                        <div class="branch-sales">12,800 ج.م</div>
+                        <div class="branch-label">6 فواتير</div>
+                    </div>
+                    <div class="branch-card" data-branch="zayed">
+                        <div class="branch-name">فرع الشيخ زايد</div>
+                        <div class="branch-sales">14,600 ج.م</div>
+                        <div class="branch-label">5 فواتير</div>
+                    </div>
+                    <div class="branch-card" data-branch="rehab">
+                        <div class="branch-name">فرع الرحاب</div>
+                        <div class="branch-sales">10,900 ج.م</div>
+                        <div class="branch-label">5 فواتير</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- جدول المبيعات والمنتجات -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">أعلى الموظفين مبيعاً اليوم</div>
+                    </div>
+                    <table>
+                        <tr>
+                            <th>الموظف</th>
+                            <th>الفرع</th>
+                            <th>المبيعات</th>
+                        </tr>
+                        <tr>
+                            <td>سارة أحمد</td>
+                            <td>التجمع</td>
+                            <td>7,050 ج.م</td>
+                        </tr>
+                        <tr>
+                            <td>نورا سعيد</td>
+                            <td>التجمع</td>
+                            <td>8,900 ج.م</td>
+                        </tr>
+                        <tr>
+                            <td>فاطمة الزهراء</td>
+                            <td>الشيخ زايد</td>
+                            <td>14,550 ج.م</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">منتجات تحت الطلب</div>
+                    </div>
+                    <table>
+                        <tr>
+                            <th>المنتج</th>
+                            <th>الفرع</th>
+                            <th>المتبقي</th>
+                        </tr>
+                        <tr>
+                            <td>جيمي شو (80 مل)</td>
+                            <td>المعادي</td>
+                            <td><span class="badge-danger">120 جرام</span></td>
+                        </tr>
+                        <tr>
+                            <td>ديور سوفاج</td>
+                            <td>التجمع</td>
+                            <td><span class="badge-warning">350 جرام</span></td>
+                        </tr>
+                        <tr>
+                            <td>شانيل 5</td>
+                            <td>المهندسين</td>
+                            <td><span class="badge-danger">90 جرام</span></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    // صفحة المنتجات
+    function getProductsPage() {
+        return `
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">المنتجات</div>
+                    <button class="btn" onclick="alert('إضافة منتج جديد')">➕ إضافة منتج</button>
+                </div>
+                
+                <table>
+                    <tr>
+                        <th>المنتج</th>
+                        <th>السعة</th>
+                        <th>السعر</th>
+                        <th>المخزون الكلي</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                    <tr>
+                        <td>جيمي شو (Jimmy Choo)</td>
+                        <td>80 مل</td>
+                        <td>800 ج.م</td>
+                        <td>2,450 جرام</td>
+                        <td><button class="btn btn-sm" onclick="alert('تعديل المنتج')">تعديل</button></td>
+                    </tr>
+                    <tr>
+                        <td>ديور سوفاج (Dior Sauvage)</td>
+                        <td>100 مل</td>
+                        <td>1,200 ج.م</td>
+                        <td>3,800 جرام</td>
+                        <td><button class="btn btn-sm" onclick="alert('تعديل المنتج')">تعديل</button></td>
+                    </tr>
+                    <tr>
+                        <td>شانيل 5 (Chanel No.5)</td>
+                        <td>50 مل</td>
+                        <td>950 ج.م</td>
+                        <td>1,200 جرام</td>
+                        <td><button class="btn btn-sm" onclick="alert('تعديل المنتج')">تعديل</button></td>
+                    </tr>
+                    <tr>
+                        <td>كريدي أڤينتوس (Creed Aventus)</td>
+                        <td>100 مل</td>
+                        <td>2,500 ج.م</td>
+                        <td>800 جرام</td>
+                        <td><button class="btn btn-sm" onclick="alert('تعديل المنتج')">تعديل</button></td>
+                    </tr>
+                </table>
+            </div>
+        `;
+    }
+
+    // صفحة الفروع
+    function getBranchesPage() {
+        return `
+            <h2 style="margin-bottom: 20px; color: #5d3a2b;">الفروع</h2>
+            <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; margin-bottom: 30px;">
+                <div class="branch-card" data-branch="maadi">
+                    <div style="font-size: 40px; margin-bottom: 10px;">🏬</div>
+                    <div class="branch-name" style="font-size: 18px;">فرع المعادي</div>
+                    <div class="branch-sales">15,200 ج.م</div>
+                    <div class="branch-label">مبيعات اليوم</div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #8b6f50;">اضغط للتفاصيل ⬇️</div>
+                </div>
+                
+                <div class="branch-card" data-branch="tagamo3">
+                    <div style="font-size: 40px; margin-bottom: 10px;">🏬</div>
+                    <div class="branch-name" style="font-size: 18px;">فرع التجمع</div>
+                    <div class="branch-sales">18,500 ج.م</div>
+                    <div class="branch-label">مبيعات اليوم</div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #8b6f50;">اضغط للتفاصيل ⬇️</div>
+                </div>
+                
+                <div class="branch-card" data-branch="mohandeseen">
+                    <div style="font-size: 40px; margin-bottom: 10px;">🏬</div>
+                    <div class="branch-name" style="font-size: 18px;">فرع المهندسين</div>
+                    <div class="branch-sales">12,800 ج.م</div>
+                    <div class="branch-label">مبيعات اليوم</div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #8b6f50;">اضغط للتفاصيل ⬇️</div>
+                </div>
+                
+                <div class="branch-card" data-branch="zayed">
+                    <div style="font-size: 40px; margin-bottom: 10px;">🏬</div>
+                    <div class="branch-name" style="font-size: 18px;">فرع الشيخ زايد</div>
+                    <div class="branch-sales">14,600 ج.م</div>
+                    <div class="branch-label">مبيعات اليوم</div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #8b6f50;">اضغط للتفاصيل ⬇️</div>
+                </div>
+                
+                <div class="branch-card" data-branch="rehab">
+                    <div style="font-size: 40px; margin-bottom: 10px;">🏬</div>
+                    <div class="branch-name" style="font-size: 18px;">فرع الرحاب</div>
+                    <div class="branch-sales">10,900 ج.م</div>
+                    <div class="branch-label">مبيعات اليوم</div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #8b6f50;">اضغط للتفاصيل ⬇️</div>
+                </div>
+            </div>
+            
+            <!-- إحصائيات سريعة عن الفروع -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">مقارنة سريعة بين الفروع</div>
+                </div>
+                <table>
+                    <tr>
+                        <th>الفرع</th>
+                        <th>مبيعات اليوم</th>
+                        <th>عدد الفواتير</th>
+                        <th>أعلى موظف مبيعاً</th>
+                        <th>أفضل منتج</th>
+                    </tr>
+                    <tr onclick="showBranchDetails('maadi')" style="cursor: pointer;">
+                        <td>المعادي 🏬</td>
+                        <td>15,200 ج.م</td>
+                        <td>10</td>
+                        <td>أحمد محمود</td>
+                        <td>ديور سوفاج</td>
+                    </tr>
+                    <tr onclick="showBranchDetails('tagamo3')" style="cursor: pointer;">
+                        <td>التجمع 🏬</td>
+                        <td>18,500 ج.م</td>
+                        <td>8</td>
+                        <td>نورا سعيد</td>
+                        <td>كريدي أڤينتوس</td>
+                    </tr>
+                    <tr onclick="showBranchDetails('mohandeseen')" style="cursor: pointer;">
+                        <td>المهندسين 🏬</td>
+                        <td>12,800 ج.م</td>
+                        <td>6</td>
+                        <td>أحمد حسن</td>
+                        <td>ديور سوفاج</td>
+                    </tr>
+                    <tr onclick="showBranchDetails('zayed')" style="cursor: pointer;">
+                        <td>الشيخ زايد 🏬</td>
+                        <td>14,600 ج.م</td>
+                        <td>5</td>
+                        <td>فاطمة الزهراء</td>
+                        <td>كريدي أڤينتوس</td>
+                    </tr>
+                    <tr onclick="showBranchDetails('rehab')" style="cursor: pointer;">
+                        <td>الرحاب 🏬</td>
+                        <td>10,900 ج.م</td>
+                        <td>5</td>
+                        <td>محمود سامي</td>
+                        <td>ديور سوفاج</td>
+                    </tr>
+                </table>
+            </div>
+        `;
+    }
+
+    // صفحة الموظفين
+    function getEmployeesPage() {
+        return `
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">الموظفين</div>
+                    <button class="btn" onclick="alert('إضافة موظف جديد')">➕ إضافة موظف</button>
+                </div>
+                
+                <table>
+                    <tr>
+                        <th>الموظف</th>
+                        <th>الفرع</th>
+                        <th>الوظيفة</th>
+                        <th>التارجت الشهري</th>
+                        <th>الإنجاز</th>
+                        <th>الخصم المسموح</th>
+                    </tr>
+                    <tr>
+                        <td>محمد علي</td>
+                        <td>المعادي</td>
+                        <td>كاشير</td>
+                        <td>50,000 ج.م</td>
+                        <td><span class="badge-success">42,000 (84%)</span></td>
+                        <td>10%</td>
+                    </tr>
+                    <tr>
+                        <td>سارة أحمد</td>
+                        <td>التجمع</td>
+                        <td>مدير فرع</td>
+                        <td>80,000 ج.م</td>
+                        <td><span class="badge-success">75,000 (94%)</span></td>
+                        <td>15%</td>
+                    </tr>
+                    <tr>
+                        <td>أحمد حسن</td>
+                        <td>المهندسين</td>
+                        <td>كاشير</td>
+                        <td>45,000 ج.م</td>
+                        <td><span class="badge-warning">32,000 (71%)</span></td>
+                        <td>5%</td>
+                    </tr>
+                    <tr>
+                        <td>فاطمة الزهراء</td>
+                        <td>الشيخ زايد</td>
+                        <td>كاشير</td>
+                        <td>60,000 ج.م</td>
+                        <td><span class="badge-success">58,000 (97%)</span></td>
+                        <td>10%</td>
+                    </tr>
+                    <tr>
+                        <td>نورا سعيد</td>
+                        <td>التجمع</td>
+                        <td>كاشير</td>
+                        <td>55,000 ج.م</td>
+                        <td><span class="badge-success">52,000 (95%)</span></td>
+                        <td>10%</td>
+                    </tr>
+                </table>
+            </div>
+        `;
+    }
+
+    // صفحة التقارير
+    function getReportsPage() {
+        return `
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">تقارير المبيعات</div>
+                </div>
+                
+                <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+                    <select style="padding: 8px; border: 1px solid #e8d5c0; border-radius: 5px;">
+                        <option>اليوم</option>
+                        <option>هذا الأسبوع</option>
+                        <option>هذا الشهر</option>
+                    </select>
+                    <select style="padding: 8px; border: 1px solid #e8d5c0; border-radius: 5px;">
+                        <option>كل الفروع</option>
+                        <option>فرع المعادي</option>
+                        <option>فرع التجمع</option>
+                    </select>
+                    <button class="btn" onclick="alert('توليد التقرير')">عرض التقرير</button>
+                </div>
+                
+                <table>
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>الفرع</th>
+                        <th>عدد الفواتير</th>
+                        <th>الإجمالي</th>
+                    </tr>
+                    <tr>
+                        <td>2026-02-17</td>
+                        <td>المعادي</td>
+                        <td>24</td>
+                        <td>15,200 ج.م</td>
+                    </tr>
+                    <tr>
+                        <td>2026-02-17</td>
+                        <td>التجمع</td>
+                        <td>31</td>
+                        <td>18,500 ج.م</td>
+                    </tr>
+                    <tr>
+                        <td>2026-02-16</td>
+                        <td>المهندسين</td>
+                        <td>22</td>
+                        <td>13,400 ج.م</td>
+                    </tr>
+                </table>
+            </div>
+        `;
+    }
+
+    // صفحة المخزون
+    function getInventoryPage() {
+        return `
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">المخزون - منتجات تحت الطلب</div>
+                </div>
+                
+                <table>
+                    <tr>
+                        <th>المنتج</th>
+                        <th>الفرع</th>
+                        <th>المخزون الحالي</th>
+                        <th>الحد الأدنى</th>
+                        <th>الحالة</th>
+                    </tr>
+                    <tr>
+                        <td>جيمي شو (80 مل)</td>
+                        <td>فرع المعادي</td>
+                        <td>120 جرام</td>
+                        <td>500 جرام</td>
+                        <td><span class="badge-danger">منخفض جداً</span></td>
+                    </tr>
+                    <tr>
+                        <td>ديور سوفاج</td>
+                        <td>فرع التجمع</td>
+                        <td>350 جرام</td>
+                        <td>500 جرام</td>
+                        <td><span class="badge-warning">منخفض</span></td>
+                    </tr>
+                    <tr>
+                        <td>شانيل 5</td>
+                        <td>فرع المهندسين</td>
+                        <td>90 جرام</td>
+                        <td>500 جرام</td>
+                        <td><span class="badge-danger">منخفض جداً</span></td>
+                    </tr>
+                    <tr>
+                        <td>كريدي أڤينتوس</td>
+                        <td>فرع الشيخ زايد</td>
+                        <td>200 جرام</td>
+                        <td>400 جرام</td>
+                        <td><span class="badge-warning">منخفض</span></td>
+                    </tr>
+                </table>
+                
+                <div style="margin-top: 20px;">
+                    <button class="btn" onclick="alert('طلب شراء للمنتجات المحددة')">📦 طلب شراء للمنتجات المحددة</button>
+                </div>
+            </div>
+        `;
+    }
+
+    // صفحة نقطة البيع (POS) مع خاصية التعبئة
+    function getPOSPage() {
+        return `
+            <h2 style="margin-bottom: 20px; color: #5d3a2b;">نقطة البيع - فرع المعادي</h2>
+            
+            <div class="pos-container">
+                <div class="products-side">
+                    <div style="margin-bottom: 20px;">
+                        <input type="text" placeholder="ابحث بكتابة اسم العطر أو الباركود..." class="search-box" id="productSearch" onkeyup="searchProducts()">
+                    </div>
+                    
+                    <!-- تبويبات: زجاجات / زيوت / تعبئة -->
+                    <div class="tabs-container">
+                        <button class="btn btn-sm" style="background: #5d3a2b;" onclick="showProductTab('bottles')">🍾 الزجاجات</button>
+                        <button class="btn btn-sm" style="background: #8b6f50;" onclick="showProductTab('oils')">🧪 الزيوت</button>
+                        <button class="btn btn-sm" style="background: #8b6f50;" onclick="showProductTab('refill')">🔄 تعبئة</button>
+                    </div>
+                    
+                    <!-- قسم الزجاجات (الافتراضي) -->
+                    <div id="bottles-section">
+                        <h4 style="margin-bottom: 15px; color: #5d3a2b;">🍾 الزجاجات الفارغة</h4>
+                        <div class="product-grid">
+                            <div class="product-item" onclick="addEmptyBottle('ازازة ديور سوفاج 30 مل', 50, 'bottle')">
+                                <div class="icon-bottle">🍾</div>
+                                <div>ازازة ديور سوفاج</div>
+                                <div><small>30 مل - 50 ج.م (الزجاجة فقط)</small></div>
+                            </div>
+                            <div class="product-item" onclick="addEmptyBottle('ازازة جيمي شو 30 مل', 45, 'bottle')">
+                                <div class="icon-bottle">🍾</div>
+                                <div>ازازة جيمي شو</div>
+                                <div><small>30 مل - 45 ج.م (الزجاجة فقط)</small></div>
+                            </div>
+                            <div class="product-item" onclick="addEmptyBottle('ازازة شانيل 5 30 مل', 60, 'bottle')">
+                                <div class="icon-bottle">🍾</div>
+                                <div>ازازة شانيل 5</div>
+                                <div><small>30 مل - 60 ج.م (الزجاجة فقط)</small></div>
+                            </div>
+                            <div class="product-item" onclick="addEmptyBottle('ازازة كريدي أڤينتوس 30 مل', 80, 'bottle')">
+                                <div class="icon-bottle">🍾</div>
+                                <div>ازازة كريدي أڤينتوس</div>
+                                <div><small>30 مل - 80 ج.م (الزجاجة فقط)</small></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- قسم الزيوت (مخفي افتراضياً) -->
+                    <div id="oils-section" style="display: none;">
+                        <h4 style="margin-bottom: 15px; color: #5d3a2b;">🧪 الزيوت (المخزون بالمل)</h4>
+                        <div class="product-grid">
+                            <div class="product-item" onclick="addOilToCart('زيت ديور سوفاج', 12, 850, 'oil')">
+                                <div class="icon-oil">🧪</div>
+                                <div>زيت ديور سوفاج</div>
+                                <div><small>المخزون: ${oilInventory['زيت ديور سوفاج'].stock} مل</small></div>
+                                <div><small>سعر المل: 12 ج.م</small></div>
+                            </div>
+                            <div class="product-item" onclick="addOilToCart('زيت جيمي شو', 8, 650, 'oil')">
+                                <div class="icon-oil">🧪</div>
+                                <div>زيت جيمي شو</div>
+                                <div><small>المخزون: ${oilInventory['زيت جيمي شو'].stock} مل</small></div>
+                                <div><small>سعر المل: 8 ج.م</small></div>
+                            </div>
+                            <div class="product-item" onclick="addOilToCart('زيت شانيل 5', 9.5, 420, 'oil')">
+                                <div class="icon-oil">🧪</div>
+                                <div>زيت شانيل 5</div>
+                                <div><small>المخزون: ${oilInventory['زيت شانيل 5'].stock} مل</small></div>
+                                <div><small>سعر المل: 9.5 ج.م</small></div>
+                            </div>
+                            <div class="product-item" onclick="addOilToCart('زيت كريدي أڤينتوس', 25, 300, 'oil')">
+                                <div class="icon-oil">🧪</div>
+                                <div>زيت كريدي أڤينتوس</div>
+                                <div><small>المخزون: ${oilInventory['زيت كريدي أڤينتوس'].stock} مل</small></div>
+                                <div><small>سعر المل: 25 ج.م</small></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- قسم التعبئة (مخفي افتراضياً) -->
+                    <div id="refill-section" style="display: none;">
+                        <h4 style="margin-bottom: 15px; color: #5d3a2b;">🔄 تعبئة زجاجة (اختر الزيت والكمية)</h4>
+                        <div style="background: #fcf8f3; padding: 20px; border-radius: 10px; border: 1px solid #e8d5c0;">
+                            <div style="margin-bottom: 15px;">
+                                <label style="color: #5d3a2b; font-weight: bold;">اختر الزجاجة:</label>
+                                <select id="bottleSelect" style="width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #e8d5c0; border-radius: 8px;">
+                                    <option value="ازازة ديور سوفاج 30 مل|50">🍾 ازازة ديور سوفاج 30 مل (50 ج.م)</option>
+                                    <option value="ازازة جيمي شو 30 مل|45">🍾 ازازة جيمي شو 30 مل (45 ج.م)</option>
+                                    <option value="ازازة شانيل 5 30 مل|60">🍾 ازازة شانيل 5 30 مل (60 ج.م)</option>
+                                    <option value="ازازة كريدي أڤينتوس 30 مل|80">🍾 ازازة كريدي أڤينتوس 30 مل (80 ج.م)</option>
+                                </select>
+                            </div>
+                            
+                            <div style="margin-bottom: 15px;">
+                                <label style="color: #5d3a2b; font-weight: bold;">اختر الزيت:</label>
+                                <select id="oilSelect" style="width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #e8d5c0; border-radius: 8px;">
+                                    <option value="زيت ديور سوفاج|12|850">🧪 زيت ديور سوفاج (12 ج.م/مل - المخزون: ${oilInventory['زيت ديور سوفاج'].stock} مل)</option>
+                                    <option value="زيت جيمي شو|8|650">🧪 زيت جيمي شو (8 ج.م/مل - المخزون: ${oilInventory['زيت جيمي شو'].stock} مل)</option>
+                                    <option value="زيت شانيل 5|9.5|420">🧪 زيت شانيل 5 (9.5 ج.م/مل - المخزون: ${oilInventory['زيت شانيل 5'].stock} مل)</option>
+                                    <option value="زيت كريدي أڤينتوس|25|300">🧪 زيت كريدي أڤينتوس (25 ج.م/مل - المخزون: ${oilInventory['زيت كريدي أڤينتوس'].stock} مل)</option>
+                                </select>
+                            </div>
+                            
+                            <div style="margin-bottom: 15px;">
+                                <label style="color: #5d3a2b; font-weight: bold;">الكمية المطلوبة (مل):</label>
+                                <input type="number" id="refillQuantity" value="30" min="1" max="100" style="width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #e8d5c0; border-radius: 8px;">
+                            </div>
+                            
+                            <button class="btn" style="width: 100%;" onclick="addRefillToCart()">➕ إضافة تعبئة للفاتورة</button>
+                        </div>
+                        
+                        <div style="margin-top: 20px; padding: 15px; background: #f5e6d8; border-radius: 10px; border: 1px solid #c4a27a;">
+                            <h4 style="color: #5d3a2b;">📝 مثال:</h4>
+                            <p style="color: #5d3a2b;">عميل عايز <strong>ازازة ديور سوفاج 30 مل معبأة</strong>:</p>
+                            <p style="color: #5d3a2b;">• الزجاجة: 50 ج.م</p>
+                            <p style="color: #5d3a2b;">• 30 مل زيت: 30 × 12 = 360 ج.م</p>
+                            <p style="color: #5d3a2b;">• الإجمالي: <strong>410 ج.م</strong></p>
+                            <p style="color: #5d3a2b;">• هتكتب في الفاتورة: "ازازة ديور سوفاج 30 مل معبأة"</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- سلة الفاتورة -->
+                <div class="cart-side" id="cart-side">
+                    <h3 style="margin-bottom: 15px; color: #5d3a2b;">🧾 الفاتورة الحالية</h3>
+                    <div id="cart-items" style="max-height: 300px; overflow-y: auto; margin-bottom: 15px;">
+                        <div style="text-align: center; color: #8b6f50; padding: 20px;">الفاتورة فارغة</div>
+                    </div>
+                    
+                    <div class="total-section">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span style="color: #5d3a2b;">المجموع:</span>
+                            <span><strong id="cart-total" style="color: #5d3a2b;">0</strong> ج.م</span>
+                        </div>
+                        
+                        <div style="margin-bottom: 10px;">
+                            <input type="number" id="discountInput" placeholder="الخصم" style="width: 100%; padding: 8px; border: 1px solid #e8d5c0; border-radius: 8px;" onkeyup="updateCartTotal()">
+                        </div>
+                        
+                        <div style="margin-bottom: 10px;">
+                            <select id="paymentMethod" style="width: 100%; padding: 8px; border: 1px solid #e8d5c0; border-radius: 8px;">
+                                <option value="cash">💰 طريقة الدفع: كاش</option>
+                                <option value="visa">💳 طريقة الدفع: فيزا</option>
+                            </select>
+                        </div>
+                        
+                        <button class="btn" style="width: 100%; padding: 12px; margin-bottom: 10px;" onclick="completeSale()">💰 إتمام البيع</button>
+                        <button class="btn btn-sm" style="width: 100%; background: #b35f4b;" onclick="clearCart()">🗑️ تفريغ الفاتورة</button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // صفحة الحضور
+    function getAttendancePage() {
+        return `
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">تسجيل الحضور والانصراف</div>
+                </div>
+                
+                <table>
+                    <tr>
+                        <th>الموظف</th>
+                        <th>الفرع</th>
+                        <th>حالة اليوم</th>
+                        <th>أيام الحضور هذا الشهر</th>
+                        <th>تعديل الحالة</th>
+                    </tr>
+                    <tr>
+                        <td>محمد علي</td>
+                        <td>المعادي</td>
+                        <td><span class="badge-success">حاضر</span></td>
+                        <td>22 من 26</td>
+                        <td><button class="btn btn-sm" onclick="alert('تغيير الحالة')">تعديل</button></td>
+                    </tr>
+                    <tr>
+                        <td>سارة أحمد</td>
+                        <td>التجمع</td>
+                        <td><span class="badge-success">حاضر</span></td>
+                        <td>24 من 26</td>
+                        <td><button class="btn btn-sm" onclick="alert('تغيير الحالة')">تعديل</button></td>
+                    </tr>
+                    <tr>
+                        <td>أحمد حسن</td>
+                        <td>المهندسين</td>
+                        <td><span class="badge-danger">غائب</span></td>
+                        <td>18 من 26</td>
+                        <td><button class="btn btn-sm" onclick="alert('تغيير الحالة')">تعديل</button></td>
+                    </tr>
+                </table>
+                
+                <div style="margin-top: 20px;">
+                    <button class="btn" onclick="alert('تقرير الحضور الشهري')">📊 تقرير الحضور الشهري</button>
+                </div>
+            </div>
+        `;
+    }
+
+    // دالة عرض تفاصيل الفرع
+    function showBranchDetails(branchKey) {
+        const branch = branchSalesData[branchKey];
+        if(!branch) return;
+        
+        const content = document.getElementById('content-area');
+        
+        content.innerHTML = `
+            <div style="margin-bottom: 20px; display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                <button onclick="showPage('branches')" style="background: none; border: none; color: #5d3a2b; font-size: 18px; cursor: pointer;">🔙 رجوع للفروع</button>
+                <h2 style="margin: 0; color: #5d3a2b;">${branch.name}</h2>
+                <span style="background: #5d3a2b; color: #f5e6d3; padding: 5px 15px; border-radius: 20px;">مبيعات اليوم: ${branch.dailyTotal}</span>
+                <span style="background: #7d9b76; color: white; padding: 5px 15px; border-radius: 20px;">عدد الفواتير: ${branch.invoices.length}</span>
+            </div>
+            
+            <!-- فلاتر التقارير -->
+            <div class="filter-bar">
+                <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-sm" style="background: #5d3a2b;" onclick="filterBranchInvoices('${branchKey}', 'all')">كل الفواتير</button>
+                        <button class="btn btn-sm" style="background: #8b6f50;" onclick="filterBranchInvoices('${branchKey}', 'cash')">كاش</button>
+                        <button class="btn btn-sm" style="background: #8b6f50;" onclick="filterBranchInvoices('${branchKey}', 'visa')">فيزا</button>
+                    </div>
+                    <div style="margin-right: auto; display: flex; gap: 10px;">
+                        <input type="text" placeholder="ابحث عن موظف..." style="padding: 8px; border: 1px solid #e8d5c0; border-radius: 5px;" id="searchEmployee">
+                        <button class="btn btn-sm" onclick="searchBranchEmployee('${branchKey}')">بحث</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- فواتير اليوم -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📋 فواتير اليوم (${branch.invoices.length} فاتورة)</div>
+                    <button class="btn btn-sm" onclick="exportBranchData('${branchKey}')">📥 تصدير التقرير</button>
+                </div>
+                
+                <table id="invoices-table">
+                    <tr>
+                        <th>الوقت</th>
+                        <th>الموظف</th>
+                        <th>المنتجات</th>
+                        <th>المبلغ</th>
+                        <th>طريقة الدفع</th>
+                        <th>عرض</th>
+                    </tr>
+                    ${branch.invoices.map(invoice => `
+                    <tr>
+                        <td>${invoice.time}</td>
+                        <td>${invoice.employee}</td>
+                        <td>${invoice.items}</td>
+                        <td>${invoice.amount}</td>
+                        <td><span class="badge-${invoice.payment === 'كاش' ? 'success' : 'warning'}">${invoice.payment}</span></td>
+                        <td><button class="btn btn-sm" onclick="showInvoiceDetails('${branchKey}', '${invoice.time}')">👁️ عرض</button></td>
+                    </tr>
+                    `).join('')}
+                </table>
+            </div>
+            
+            <!-- تحليلات إضافية -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <!-- أفضل المنتجات مبيعاً -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">🏆 أفضل المنتجات مبيعاً اليوم</div>
+                    </div>
+                    <table>
+                        <tr>
+                            <th>المنتج</th>
+                            <th>الكمية المباعة</th>
+                            <th>الإيرادات</th>
+                        </tr>
+                        ${branch.topProducts ? branch.topProducts.map(product => `
+                        <tr>
+                            <td>${product.name}</td>
+                            <td>${product.quantity}</td>
+                            <td>${product.revenue}</td>
+                        </tr>
+                        `).join('') : '<tr><td colspan="3">لا توجد بيانات كافية</td></tr>'}
+                    </table>
+                </div>
+                
+                <!-- أداء الموظفين -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">👥 أداء الموظفين اليوم</div>
+                    </div>
+                    <table>
+                        <tr>
+                            <th>الموظف</th>
+                            <th>المبيعات</th>
+                            <th>عدد الفواتير</th>
+                            <th>متوسط الفاتورة</th>
+                        </tr>
+                        ${branch.employees ? branch.employees.map(emp => {
+                            const avg = Math.round(parseInt(emp.sales.replace(/[^0-9]/g, '')) / emp.invoices);
+                            return `
+                            <tr>
+                                <td>${emp.name}</td>
+                                <td>${emp.sales}</td>
+                                <td>${emp.invoices}</td>
+                                <td>${avg} ج.م</td>
+                            </tr>
+                            `;
+                        }).join('') : '<tr><td colspan="4">لا توجد بيانات كافية</td></tr>'}
+                    </table>
+                </div>
+            </div>
+            
+            <!-- ملخص سريع -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📊 ملخص اليوم</div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
+                    <div>
+                        <div style="color: #8b6f50;">إجمالي المبيعات</div>
+                        <div style="font-size: 24px; font-weight: bold; color: #5d3a2b;">${branch.dailyTotal}</div>
+                    </div>
+                    <div>
+                        <div style="color: #8b6f50;">عدد الفواتير</div>
+                        <div style="font-size: 24px; font-weight: bold;">${branch.invoices.length}</div>
+                    </div>
+                    <div>
+                        <div style="color: #8b6f50;">مبيعات كاش</div>
+                        <div style="font-size: 24px; font-weight: bold; color: #7d9b76;">${calculatePaymentTotal(branch.invoices, 'كاش')} ج.م</div>
+                    </div>
+                    <div>
+                        <div style="color: #8b6f50;">مبيعات فيزا</div>
+                        <div style="font-size: 24px; font-weight: bold; color: #b47d4e;">${calculatePaymentTotal(branch.invoices, 'فيزا')} ج.م</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // دوال البيع والتعبئة
+    function showProductTab(tab) {
+        document.getElementById('bottles-section').style.display = 'none';
+        document.getElementById('oils-section').style.display = 'none';
+        document.getElementById('refill-section').style.display = 'none';
+        
+        document.querySelectorAll('.tabs-container .btn-sm').forEach(btn => {
+            btn.style.background = '#8b6f50';
+        });
+        event.target.style.background = '#5d3a2b';
+        
+        if(tab === 'bottles') {
+            document.getElementById('bottles-section').style.display = 'block';
+        } else if(tab === 'oils') {
+            document.getElementById('oils-section').style.display = 'block';
+        } else if(tab === 'refill') {
+            document.getElementById('refill-section').style.display = 'block';
+        }
+    }
+
+    function addEmptyBottle(name, price, type) {
+        cartItems.push({
+            name: name,
+            price: price,
+            type: 'bottle',
+            quantity: 1
+        });
+        updateCartDisplay();
+        alert(`✅ تم إضافة ${name} للفاتورة`);
+    }
+
+    function addOilToCart(name, pricePerMl, stock, type) {
+        const quantity = prompt(`أدخل الكمية المطلوبة بالمل (المخزون المتاح: ${oilInventory[name].stock} مل):`, "30");
+        if(quantity) {
+            const qty = parseInt(quantity);
+            const total = qty * pricePerMl;
+            
+            if(qty > oilInventory[name].stock) {
+                alert(`❌ المخزون غير كاف! المتاح: ${oilInventory[name].stock} مل`);
+                return;
+            }
+            
+            oilInventory[name].stock -= qty;
+            
+            cartItems.push({
+                name: `${name} (${qty} مل)`,
+                price: total,
+                type: 'oil',
+                quantity: qty,
+                originalName: name
+            });
+            
+            updateCartDisplay();
+            alert(`✅ تم إضافة ${qty} مل من ${name}\n💰 السعر: ${total} ج.م`);
+        }
+    }
+
+    function addRefillToCart() {
+        const bottleSelect = document.getElementById('bottleSelect');
+        const oilSelect = document.getElementById('oilSelect');
+        const quantity = document.getElementById('refillQuantity').value;
+        
+        const [bottleName, bottlePrice] = bottleSelect.value.split('|');
+        const [oilName, oilPrice, oilStock] = oilSelect.value.split('|');
+        
+        const qty = parseInt(quantity);
+        
+        if(qty > oilInventory[oilName].stock) {
+            alert(`❌ المخزون من الزيت غير كاف! المتاح: ${oilInventory[oilName].stock} مل`);
+            return;
+        }
+        
+        oilInventory[oilName].stock -= qty;
+        const oilTotal = qty * parseFloat(oilPrice);
+        const totalPrice = parseInt(bottlePrice) + oilTotal;
+        
+        cartItems.push({
+            name: `تعبئة: ${bottleName} + ${oilName} (${qty} مل)`,
+            price: totalPrice,
+            type: 'refill',
+            bottleName: bottleName,
+            oilName: oilName,
+            quantity: qty
+        });
+        
+        updateCartDisplay();
+        
+        alert(`✅ تم إضافة تعبئة للفاتورة:
+🍾 الزجاجة: ${bottleName} (${bottlePrice} ج.م)
+🧪 الزيت: ${qty} مل (${oilTotal} ج.م)
+💰 الإجمالي: ${totalPrice} ج.م`);
+    }
+
+    function updateCartDisplay() {
+        const cartDiv = document.getElementById('cart-items');
+        const totalSpan = document.getElementById('cart-total');
+        
+        let html = '';
+        let total = 0;
+        
+        cartItems.forEach((item, index) => {
+            total += item.price;
+            html += `
+                <div class="cart-item">
+                    <div>
+                        <span>${item.name}</span>
+                        ${item.type === 'oil' ? `<br><small>🧪 ${item.quantity} مل</small>` : ''}
+                    </div>
+                    <div>
+                        <span>${item.price} ج.م</span>
+                        <button onclick="removeFromCart(${index})" style="background: none; border: none; color: #b35f4b; margin-right: 10px; cursor: pointer;">✖</button>
+                    </div>
+                </div>
+            `;
+        });
+        
+        if(cartItems.length === 0) {
+            html = '<div style="text-align: center; color: #8b6f50; padding: 20px;">الفاتورة فارغة</div>';
+        }
+        
+        cartDiv.innerHTML = html;
+        
+        const discount = parseInt(document.getElementById('discountInput')?.value) || 0;
+        const finalTotal = total - discount;
+        totalSpan.innerText = finalTotal;
+    }
+
+    function removeFromCart(index) {
+        const item = cartItems[index];
+        
+        if(item.type === 'oil' && item.originalName) {
+            oilInventory[item.originalName].stock += item.quantity;
+        } else if(item.type === 'refill' && item.oilName) {
+            oilInventory[item.oilName].stock += item.quantity;
+        }
+        
+        cartItems.splice(index, 1);
+        updateCartDisplay();
+    }
+
+    function updateCartTotal() {
+        const total = cartItems.reduce((sum, item) => sum + item.price, 0);
+        const discount = parseInt(document.getElementById('discountInput')?.value) || 0;
+        const finalTotal = total - discount;
+        document.getElementById('cart-total').innerText = finalTotal;
+    }
+
+    function completeSale() {
+        if(cartItems.length === 0) {
+            alert('❌ الفاتورة فارغة!');
+            return;
+        }
+        
+        const total = cartItems.reduce((sum, item) => sum + item.price, 0);
+        const discount = parseInt(document.getElementById('discountInput')?.value) || 0;
+        const finalTotal = total - discount;
+        const paymentMethod = document.getElementById('paymentMethod').value;
+        
+        let invoiceDetails = cartItems.map(item => `• ${item.name}: ${item.price} ج.م`).join('\n');
+        
+        alert(`✅ تم إتمام البيع بنجاح!
+        
+📋 الفاتورة:
+${invoiceDetails}
+
+💰 الإجمالي: ${total} ج.م
+🏷️ الخصم: ${discount} ج.م
+💵 الإجمالي بعد الخصم: ${finalTotal} ج.م
+💳 طريقة الدفع: ${paymentMethod === 'cash' ? 'كاش' : 'فيزا'}
+
+📦 تم تحديث المخزون تلقائياً`);
+        
+        clearCart();
+    }
+
+    function clearCart() {
+        cartItems.forEach(item => {
+            if(item.type === 'oil' && item.originalName) {
+                oilInventory[item.originalName].stock += item.quantity;
+            } else if(item.type === 'refill' && item.oilName) {
+                oilInventory[item.oilName].stock += item.quantity;
+            }
+        });
+        
+        cartItems = [];
+        document.getElementById('discountInput').value = '';
+        updateCartDisplay();
+    }
+
+    function searchProducts() {
+        const searchTerm = document.getElementById('productSearch').value.toLowerCase();
+        if(searchTerm.length > 2) {
+            console.log('بحث عن:', searchTerm);
+        }
+    }
+
+    // دوال مساعدة للتقارير
+    function calculatePaymentTotal(invoices, type) {
+        const total = invoices.filter(i => i.payment === type)
+            .reduce((sum, i) => sum + parseInt(i.amount.replace(/[^0-9]/g, '')), 0);
+        return total.toLocaleString();
+    }
+
+    function filterBranchInvoices(branchKey, filter) {
+        const table = document.getElementById('invoices-table');
+        if(!table) return;
+        
+        const rows = table.getElementsByTagName('tr');
+        for(let i = 1; i < rows.length; i++) {
+            const payment = rows[i].cells[4]?.innerText || '';
+            if(filter === 'all' || payment.includes(filter === 'cash' ? 'كاش' : 'فيزا')) {
+                rows[i].style.display = '';
+            } else {
+                rows[i].style.display = 'none';
+            }
+        }
+    }
+
+    function searchBranchEmployee(branchKey) {
+        const searchTerm = document.getElementById('searchEmployee').value.toLowerCase();
+        const table = document.getElementById('invoices-table');
+        if(!table) return;
+        
+        const rows = table.getElementsByTagName('tr');
+        for(let i = 1; i < rows.length; i++) {
+            const employee = rows[i].cells[1]?.innerText.toLowerCase() || '';
+            if(employee.includes(searchTerm) || searchTerm === '') {
+                rows[i].style.display = '';
+            } else {
+                rows[i].style.display = 'none';
+            }
+        }
+    }
+
+    function showInvoiceDetails(branchKey, time) {
+        const branch = branchSalesData[branchKey];
+        const invoice = branch.invoices.find(i => i.time === time);
+        
+        alert(`
+            🧾 تفاصيل الفاتورة:
+            
+            ⏰ الوقت: ${invoice.time}
+            👤 الموظف: ${invoice.employee}
+            📦 المنتجات: ${invoice.items}
+            💰 المبلغ: ${invoice.amount}
+            💳 طريقة الدفع: ${invoice.payment}
+        `);
+    }
+
+    function exportBranchData(branchKey) {
+        const branch = branchSalesData[branchKey];
+        alert(`📥 تصدير تقرير ${branch.name}
+        
+مبيعات اليوم: ${branch.dailyTotal}
+عدد الفواتير: ${branch.invoices.length}
+أفضل موظف: ${branch.employees[0]?.name} (${branch.employees[0]?.sales})
+أفضل منتج: ${branch.topProducts[0]?.name}`);
+    }
+
+    // تحميل الصفحة الرئيسية عند البداية
+    window.onload = function() {
+        document.getElementById('content-area').innerHTML = getDashboardPage();
+        
+        setTimeout(() => {
+            const branchKeys = ['maadi', 'tagamo3', 'mohandeseen', 'zayed', 'rehab'];
+            branchKeys.forEach((key) => {
+                const card = document.querySelector(`[data-branch="${key}"]`);
+                if(card) {
+                    card.onclick = () => showBranchDetails(key);
+                }
+            });
+        }, 100);
+    }
+</script>
+
+</body>
+</html>
